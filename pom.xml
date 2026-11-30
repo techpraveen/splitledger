@@ -96,7 +96,7 @@
                         </annotationProcessorPaths>
                     </configuration>
                 </plugin>
-            </pluginManagement>
+            </plugins>
         </pluginManagement>
     </build>
 </project>
