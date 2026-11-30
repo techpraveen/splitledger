@@ -1,0 +1,21 @@
+# Maven & Java
+target/
+*.jar
+*.war
+*.log
+
+# Spring Tool Suite (STS) / Eclipse / VS Code
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+.vscode/
+*.iml
+.idea/
+
+# Secrets & Local Keys
+.env
+*.pem
+*.key
+application-local.yml
