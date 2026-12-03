@@ -39,3 +39,7 @@ spring:
 app:
   services:
     auth-url: ${AUTH_SERVICE_URL:http://localhost:9081}
+
+server:
+  tomcat:
+    max-locale-count: 50

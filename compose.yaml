@@ -81,6 +81,8 @@ services:
       APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/splitledger_auth_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
       SPRING_DATA_REDIS_HOST: redis
+      JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true"
+      SERVER_TOMCAT_MAX_LOCALE_COUNT: "50"
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:-}
     depends_on:
@@ -157,6 +159,8 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KAFKA_TOPIC_EXPENSE_EVENTS: ${KAFKA_TOPIC_EXPENSE_EVENTS:-expense.events}
       KAFKA_TOPIC_SETTLEMENT_EVENTS: ${KAFKA_TOPIC_SETTLEMENT_EVENTS:-settlement.events}
+      JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true"
+      SERVER_TOMCAT_MAX_LOCALE_COUNT: "50"
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:-}
     depends_on:

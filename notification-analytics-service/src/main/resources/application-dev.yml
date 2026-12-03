@@ -23,3 +23,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "com.splitledger.events"
+
+server:
+  tomcat:
+    max-locale-count: 50

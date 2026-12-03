@@ -19,7 +19,7 @@ spring:
 app:
   timezone: ${APP_TIMEZONE:Asia/Kolkata}
   frontend-url: ${APP_FRONTEND_URL:http://localhost:3000}
-  support-email: ${APP_SUPPORT_EMAIL:support@splitledger.in}
+  support-email: ${APP_SUPPORT_EMAIL:techpraveen999+support@gmail.com}
   services:
     auth-url: ${AUTH_SERVICE_URL:http://localhost:9081}
   kafka:
@@ -27,3 +27,7 @@ app:
       settlement-events: ${KAFKA_TOPIC_SETTLEMENT_EVENTS:settlement.events}
       expense-events: ${KAFKA_TOPIC_EXPENSE_EVENTS:expense.events}
     consumer-group: ${KAFKA_NOTIFY_CONSUMER_GROUP:analytics-notify-cg}
+
+server:
+  tomcat:
+    max-locale-count: 50

@@ -56,18 +56,21 @@ public class NotificationDispatchService {
 
         switch (event.eventType()) {
             case "SETTLEMENT_CLAIM_SUBMITTED" -> {
-                String title = "Verify Settlement: " + event.currency() + " " + event.amount();
+                String utr = fetchSettlementUtr(event.groupId().toString(), settlementId);
+                String utrLine = (utr != null && !utr.isBlank()) ? " (UTR: " + utr + ")" : "";
+                String title = "Verify Settlement: " + event.currency() + " " + event.amount() + utrLine;
                 String msg = payer.fullName() + " marked " + event.currency() + " " + event.amount()
-                        + " as paid. Please check your bank/UPI app and verify or reject.";
+                        + " as paid" + utrLine + ". Please check your bank/UPI app and verify or reject.";
                 saveInApp(payeeId, event.eventType(), title, msg, settlementId);
 
-                String verifyLink = frontendUrl + "/settlements/" + settlementId + "/verify";
+                String verifyLink = frontendUrl + "/settlements";
                 sendEmail(
                         payee.email(),
-                        "Action Required: Verify " + event.currency() + " " + event.amount() + " settlement from " + payer.fullName(),
+                        "Action Required: Verify " + event.currency() + " " + event.amount() + " UPI Payment" + utrLine + " from " + payer.fullName(),
                         "Hi " + payee.fullName() + ",\n\n"
-                                + payer.fullName() + " has marked a payment of " + event.currency() + " " + event.amount() + " as paid.\n"
-                                + "Please verify receipt in your bank/UPI app and confirm or reject in SplitLedger:\n"
+                                + payer.fullName() + " has submitted a UPI payment claim of " + event.currency() + " " + event.amount() + ".\n"
+                                + "12-Digit UPI UTR Reference: " + ((utr != null && !utr.isBlank()) ? utr : "Not provided") + "\n\n"
+                                + "Please verify this UTR in your bank/UPI statement and confirm or reject in SplitLedger:\n"
                                 + verifyLink + "\n\n— SplitLedger"
                 );
             }
@@ -177,6 +180,26 @@ public class NotificationDispatchService {
                 .referenceId(refId)
                 .read(false)
                 .build());
+    }
+
+    private String fetchSettlementUtr(String groupId, String settlementId) {
+        try {
+            List<?> list = restClient.get()
+                    .uri("http://settlement-wallet-service:9083/api/v1/settlements/group/{groupId}", groupId)
+                    .retrieve()
+                    .body(List.class);
+            if (list != null) {
+                for (Object item : list) {
+                    if (item instanceof java.util.Map<?, ?> map && settlementId.equals(String.valueOf(map.get("id")))) {
+                        Object utr = map.get("utrReference");
+                        return utr != null ? String.valueOf(utr) : null;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("Could not fetch UTR for settlement {}: {}", settlementId, ex.getMessage());
+        }
+        return null;
     }
 
     private UserInfo fetchUser(String userId) {

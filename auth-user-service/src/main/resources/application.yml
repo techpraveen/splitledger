@@ -25,3 +25,7 @@ splitledger:
     refresh-expiration-ms: 604800000
   google:
     client-id: ${GOOGLE_CLIENT_ID:local-dev-google-client-id}
+
+server:
+  tomcat:
+    max-locale-count: 50

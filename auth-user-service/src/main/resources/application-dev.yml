@@ -18,3 +18,7 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
+
+server:
+  tomcat:
+    max-locale-count: 50
