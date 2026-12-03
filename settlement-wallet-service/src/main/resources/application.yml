@@ -1,0 +1,25 @@
+server:
+  port: 9083
+spring:
+  application:
+    name: settlement-wallet-service
+  profiles:
+    active: dev
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+app:
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}
+  kafka:
+    topics:
+      settlement-events: ${KAFKA_TOPIC_SETTLEMENT_EVENTS:settlement.events}
+      expense-events: ${KAFKA_TOPIC_EXPENSE_EVENTS:expense.events}
+    consumer-group: ${KAFKA_SETTLEMENT_CONSUMER_GROUP:settlement-balance-cg}

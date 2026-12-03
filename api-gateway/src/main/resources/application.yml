@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+          routes:
+            - id: auth-public-route
+              uri: ${AUTH_SERVICE_URL:http://localhost:9081}
+              predicates:
+                - Path=/api/v1/auth/**
+            - id: user-group-route
+              uri: ${AUTH_SERVICE_URL:http://localhost:9081}
+              predicates:
+                - Path=/api/v1/users/**,/api/v1/groups/**
+            - id: expense-ledger-route
+              uri: ${LEDGER_SERVICE_URL:http://localhost:9082}
+              predicates:
+                - Path=/api/v1/expenses/**
+            - id: settlement-wallet-route
+              uri: ${SETTLEMENT_SERVICE_URL:http://localhost:9083}
+              predicates:
+                - Path=/api/v1/settlements/**
+            - id: notification-support-route
+              uri: ${NOTIFY_SERVICE_URL:http://localhost:9084}
+              predicates:
+                - Path=/api/v1/notifications/**,/api/v1/support/**
+
+app:
+  services:
+    auth-url: ${AUTH_SERVICE_URL:http://localhost:9081}

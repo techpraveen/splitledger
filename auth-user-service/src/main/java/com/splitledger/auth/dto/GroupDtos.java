@@ -1,0 +1,40 @@
+package com.splitledger.auth.dto;
+
+import com.splitledger.auth.entity.GroupRole;
+import com.splitledger.auth.entity.GroupType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+
+public final class GroupDtos {
+    public record UpdateUpiRequest(
+            @NotBlank @Size(max = 100) String upiId
+    ) {}
+
+    public record CreateGroupRequest(
+            @NotBlank @Size(max = 100) String name,
+            @NotNull GroupType groupType
+    ) {}
+
+    public record JoinGroupRequest(
+            @NotBlank @Size(max = 12) String inviteCode
+    ) {}
+
+    public record MemberDetail(
+            String userId,
+            String fullName,
+            String email,
+            String upiId,
+            GroupRole role
+    ) {}
+
+    public record GroupResponse(
+            String id,
+            String name,
+            GroupType groupType,
+            String inviteCode,
+            String createdBy,
+            List<MemberDetail> members
+    ) {}
+}

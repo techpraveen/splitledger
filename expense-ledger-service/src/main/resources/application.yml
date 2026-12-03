@@ -1,0 +1,23 @@
+server:
+  port: 9082
+spring:
+  application:
+    name: expense-ledger-service
+  profiles:
+    active: dev
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+app:
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}
+  kafka:
+    topics:
+      expense-events: ${KAFKA_TOPIC_EXPENSE_EVENTS:expense.events}

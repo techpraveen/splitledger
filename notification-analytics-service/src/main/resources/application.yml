@@ -1,0 +1,29 @@
+server:
+  port: 9084
+spring:
+  application:
+    name: notification-analytics-service
+  profiles:
+    active: dev
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+app:
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:3000}
+  support-email: ${APP_SUPPORT_EMAIL:support@splitledger.in}
+  services:
+    auth-url: ${AUTH_SERVICE_URL:http://localhost:9081}
+  kafka:
+    topics:
+      settlement-events: ${KAFKA_TOPIC_SETTLEMENT_EVENTS:settlement.events}
+      expense-events: ${KAFKA_TOPIC_EXPENSE_EVENTS:expense.events}
+    consumer-group: ${KAFKA_NOTIFY_CONSUMER_GROUP:analytics-notify-cg}
