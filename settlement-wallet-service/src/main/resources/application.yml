@@ -1,5 +1,7 @@
 server:
   port: 9083
+  tomcat:
+    max-locale-count: 50
 spring:
   application:
     name: settlement-wallet-service
@@ -24,6 +26,3 @@ app:
       expense-events: ${KAFKA_TOPIC_EXPENSE_EVENTS:expense.events}
     consumer-group: ${KAFKA_SETTLEMENT_CONSUMER_GROUP:settlement-balance-cg}
 
-server:
-  tomcat:
-    max-locale-count: 50

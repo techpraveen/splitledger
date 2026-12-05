@@ -66,12 +66,12 @@ public class NotificationDispatchService {
                 String verifyLink = frontendUrl + "/settlements";
                 sendEmail(
                         payee.email(),
-                        "Action Required: Verify " + event.currency() + " " + event.amount() + " UPI Payment" + utrLine + " from " + payer.fullName(),
+                        "SplitLedger Settlement Update: " + event.currency() + " " + event.amount() + " from " + payer.fullName(),
                         "Hi " + payee.fullName() + ",\n\n"
                                 + payer.fullName() + " has submitted a UPI payment claim of " + event.currency() + " " + event.amount() + ".\n"
                                 + "12-Digit UPI UTR Reference: " + ((utr != null && !utr.isBlank()) ? utr : "Not provided") + "\n\n"
-                                + "Please verify this UTR in your bank/UPI statement and confirm or reject in SplitLedger:\n"
-                                + verifyLink + "\n\n— SplitLedger"
+                                + "Settlement Reference: " + settlementId.substring(0, 8) + "\n"
+                                + "Open your SplitLedger app under UPI Settlements to verify receipt and confirm or reject.\n\n— SplitLedger Team"
                 );
             }
             case "SETTLEMENT_COMPLETED" -> {
@@ -222,7 +222,8 @@ public class NotificationDispatchService {
         }
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setFrom(mailFrom);
+            msg.setFrom("SplitLedger <" + mailFrom + ">");
+            msg.setReplyTo(mailFrom);
             msg.setTo(to);
             msg.setSubject(subject);
             msg.setText(body);
