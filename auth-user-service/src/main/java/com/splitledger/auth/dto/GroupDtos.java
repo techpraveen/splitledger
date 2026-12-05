@@ -37,4 +37,9 @@ public final class GroupDtos {
             String createdBy,
             List<MemberDetail> members
     ) {}
+
+    public record UpdateProfileRequest(
+            @NotBlank @Size(max = 100) String fullName,
+            @NotBlank @Size(max = 100) String upiId
+    ) {}
 }

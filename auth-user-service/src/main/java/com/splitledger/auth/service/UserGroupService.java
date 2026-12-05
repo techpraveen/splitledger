@@ -29,6 +29,22 @@ public class UserGroupService {
     }
 
     @Transactional
+    public UserSummary updateProfile(String userId, String fullName, String upiId) {
+        String cleanName = fullName == null ? "" : fullName.trim();
+        String cleanUpi = upiId == null ? "" : upiId.trim();
+        if (cleanName.isBlank()) throw new IllegalArgumentException("Full name cannot be empty");
+        if (!cleanUpi.contains("@") || cleanUpi.length() < 4) {
+            throw new IllegalArgumentException("Enter a valid UPI ID (e.g., name@okicici)");
+        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setFullName(cleanName);
+        user.setUpiId(cleanUpi);
+        User saved = userRepository.save(user);
+        return new UserSummary(saved.getId(), saved.getFullName(), saved.getEmail(), saved.getUpiId());
+    }
+
+    @Transactional
     public UserSummary updateUpiId(String userId, String upiId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));

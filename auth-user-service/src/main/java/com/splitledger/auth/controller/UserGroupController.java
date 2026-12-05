@@ -28,6 +28,13 @@ public class UserGroupController {
         return userGroupService.getUserSummary(userId);
     }
 
+    @PatchMapping("/users/me")
+    public UserSummary updateProfile(
+            @RequestHeader(SplitLedgerHeaders.USER_ID) String userId,
+            @Valid @RequestBody UpdateProfileRequest req) {
+        return userGroupService.updateProfile(userId, req.fullName(), req.upiId());
+    }
+
     @PatchMapping("/users/me/upi")
     public UserSummary updateUpi(
             @RequestHeader(SplitLedgerHeaders.USER_ID) String userId,
