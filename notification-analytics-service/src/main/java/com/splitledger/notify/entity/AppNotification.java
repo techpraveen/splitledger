@@ -29,6 +29,12 @@ public class AppNotification {
     @Column(name = "reference_id", length = 36)
     private String referenceId;
 
+    @Column(name = "group_id", length = 36)
+    private String groupId;
+
+    @Column(name = "group_name", length = 150)
+    private String groupName;
+
     @Column(name = "is_read", nullable = false)
     private boolean read;
 

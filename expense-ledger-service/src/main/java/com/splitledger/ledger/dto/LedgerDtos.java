@@ -14,6 +14,7 @@ public final class LedgerDtos {
 
     public record CreateExpenseRequest(
             @NotBlank String groupId,
+            String paidByUserId,
             @NotBlank @Size(max = 150) String title,
             @Size(max = 50) String category,
             @NotNull @DecimalMin("0.01") BigDecimal totalAmount,

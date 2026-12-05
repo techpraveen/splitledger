@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 public final class NotifyDtos {
     public record UserInfo(String id, String fullName, String email, String upiId) {}
+    public record GroupInfo(String id, String name) {}
 
     public record NotificationResponse(
             String id,
@@ -13,6 +14,8 @@ public final class NotifyDtos {
             String title,
             String message,
             String referenceId,
+            String groupId,
+            String groupName,
             boolean read,
             LocalDateTime createdAt
     ) {}

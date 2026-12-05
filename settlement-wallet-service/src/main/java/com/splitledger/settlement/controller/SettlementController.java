@@ -63,6 +63,12 @@ public class SettlementController {
         return settlementService.getPendingVerificationsForPayee(userId);
     }
 
+    
+    @GetMapping("/users/{userId}/deletion-eligibility")
+    public Map<String, Object> deletionEligibility(@PathVariable String userId) {
+        return settlementService.checkUserDeletionEligibility(userId);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleBadRequest(IllegalArgumentException ex) {

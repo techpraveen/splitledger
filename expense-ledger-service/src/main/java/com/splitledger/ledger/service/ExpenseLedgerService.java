@@ -41,9 +41,12 @@ public class ExpenseLedgerService {
             );
         }
 
+        String effectivePayerId = (req.paidByUserId() != null && !req.paidByUserId().isBlank())
+                ? req.paidByUserId().trim()
+                : paidByUserId;
         Expense expense = Expense.builder()
                 .groupId(req.groupId())
-                .paidByUserId(paidByUserId)
+                .paidByUserId(effectivePayerId)
                 .title(req.title().trim())
                 .category(req.category() != null && !req.category().isBlank() ? req.category().trim() : "GENERAL")
                 .totalAmount(req.totalAmount())

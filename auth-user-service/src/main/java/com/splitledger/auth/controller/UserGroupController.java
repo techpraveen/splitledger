@@ -1,5 +1,6 @@
 package com.splitledger.auth.controller;
 
+import com.splitledger.auth.dto.AuthDtos.DeleteAccountRequest;
 import com.splitledger.auth.dto.AuthDtos.UserSummary;
 import com.splitledger.auth.dto.GroupDtos.*;
 import com.splitledger.auth.service.UserGroupService;
@@ -32,7 +33,7 @@ public class UserGroupController {
     public UserSummary updateProfile(
             @RequestHeader(SplitLedgerHeaders.USER_ID) String userId,
             @Valid @RequestBody UpdateProfileRequest req) {
-        return userGroupService.updateProfile(userId, req.fullName(), req.upiId());
+        return userGroupService.updateProfile(userId, req.fullName(), req.upiId(), req.avatarUrl());
     }
 
     @PatchMapping("/users/me/upi")
@@ -40,6 +41,14 @@ public class UserGroupController {
             @RequestHeader(SplitLedgerHeaders.USER_ID) String userId,
             @Valid @RequestBody UpdateUpiRequest req) {
         return userGroupService.updateUpiId(userId, req.upiId());
+    }
+
+    @DeleteMapping("/users/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMyAccount(
+            @RequestHeader(SplitLedgerHeaders.USER_ID) String userId,
+            @Valid @RequestBody DeleteAccountRequest req) {
+        userGroupService.deleteAccountPermanently(userId, req.password());
     }
 
     @PostMapping("/groups")
@@ -70,6 +79,12 @@ public class UserGroupController {
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleBadRequest(IllegalArgumentException ex) {
+        return Map.of("error", ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleConflict(IllegalStateException ex) {
         return Map.of("error", ex.getMessage());
     }
 }

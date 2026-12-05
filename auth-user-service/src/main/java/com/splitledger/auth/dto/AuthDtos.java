@@ -24,8 +24,13 @@ public final class AuthDtos {
 
     public record GoogleLoginRequest(@NotBlank String idToken) {}
     public record RefreshRequest(@NotBlank String refreshToken) {}
+    public record DeleteAccountRequest(@NotBlank String password) {}
 
-    public record UserSummary(String id, String fullName, String email, String upiId) {}
+    public record UserSummary(String id, String fullName, String email, String upiId, String avatarUrl) {
+        public UserSummary(String id, String fullName, String email, String upiId) {
+            this(id, fullName, email, upiId, null);
+        }
+    }
     public record TokenResponse(String accessToken, String refreshToken, long expiresInSeconds, UserSummary user) {}
     public record ForgotPasswordInitRequest(@NotBlank @Email String email) {}
     public record ForgotPasswordResetRequest(
@@ -33,5 +38,7 @@ public final class AuthDtos {
             @NotBlank @Size(min = 6, max = 6) String otp,
             @NotBlank @Size(min = 8, max = 72) String newPassword
     ) {}
-    public record MessageResponse(String message) {}
+    public record MessageResponse(String message, Long expiresInSeconds) {
+        public MessageResponse(String message) { this(message, null); }
+    }
 }

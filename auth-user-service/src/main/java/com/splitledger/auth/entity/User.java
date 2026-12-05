@@ -31,6 +31,10 @@ public class User {
     @Column(name = "upi_id", length = 100)
     private String upiId;
 
+    @jakarta.persistence.Lob
+    @jakarta.persistence.Column(name = "avatar_url", columnDefinition = "MEDIUMTEXT")
+    private String avatarUrl;
+
     @Column(name = "is_verified", nullable = false)
     private boolean verified;
 

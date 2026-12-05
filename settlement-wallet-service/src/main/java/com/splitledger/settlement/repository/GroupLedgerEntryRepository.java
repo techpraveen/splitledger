@@ -7,4 +7,5 @@ import java.util.List;
 public interface GroupLedgerEntryRepository extends JpaRepository<GroupLedgerEntry, String> {
     boolean existsBySourceIdAndUserIdAndEntryType(String sourceId, String userId, String entryType);
     List<GroupLedgerEntry> findByGroupId(String groupId);
+    List<GroupLedgerEntry> findByUserId(String userId);
 }

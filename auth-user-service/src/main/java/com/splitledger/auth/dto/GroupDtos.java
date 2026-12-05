@@ -26,8 +26,13 @@ public final class GroupDtos {
             String fullName,
             String email,
             String upiId,
-            GroupRole role
-    ) {}
+            GroupRole role,
+            String avatarUrl
+    ) {
+        public MemberDetail(String userId, String fullName, String email, String upiId, GroupRole role) {
+            this(userId, fullName, email, upiId, role, null);
+        }
+    }
 
     public record GroupResponse(
             String id,
@@ -40,6 +45,7 @@ public final class GroupDtos {
 
     public record UpdateProfileRequest(
             @NotBlank @Size(max = 100) String fullName,
-            @NotBlank @Size(max = 100) String upiId
+            @NotBlank @Size(max = 100) String upiId,
+            String avatarUrl
     ) {}
 }

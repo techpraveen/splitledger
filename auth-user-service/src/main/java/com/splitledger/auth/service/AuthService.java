@@ -71,7 +71,7 @@ public class AuthService {
         ));
         redis.expire(pendingKey, Duration.ofMinutes(10));
         otpMailService.sendSignupOtp(email, req.fullName().trim(), otp);
-        return new MessageResponse("Verification OTP sent to " + email);
+        return new MessageResponse("Verification OTP sent to " + email, 120L);
     }
 
     @Transactional
@@ -132,6 +132,7 @@ public class AuthService {
                     })
                     .orElseGet(() -> userRepo.save(User.builder()
                             .fullName(name != null ? name : email)
+                            .avatarUrl((String) payload.get("picture"))
                             .email(email)
                             .googleSub(sub)
                             .verified(true)
@@ -172,7 +173,7 @@ public class AuthService {
         ));
         redis.expire(resetKey, Duration.ofMinutes(10));
         otpMailService.sendSignupOtp(email, user.getFullName(), otp);
-        return new MessageResponse("Password reset OTP sent to " + email);
+        return new MessageResponse("Password reset OTP sent to " + email, 120L);
     }
 
     @Transactional
@@ -209,7 +210,7 @@ public class AuthService {
                 access,
                 refresh,
                 jwtService.getAccessExpirationSeconds(),
-                new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getUpiId())
+                new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getUpiId(), user.getAvatarUrl())
         );
     }
 }

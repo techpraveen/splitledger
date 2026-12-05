@@ -278,4 +278,59 @@ public class SettlementService {
                 s.getRejectionRemarks(), s.getCreatedAt(), s.getUpdatedAt()
         );
     }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> checkUserDeletionEligibility(String userId) {
+        java.util.Map<String, BigDecimal> perGroup = new java.util.HashMap<>();
+        for (GroupLedgerEntry entry : ledgerEntryRepository.findByUserId(userId)) {
+            perGroup.merge(entry.getGroupId(), entry.getDeltaAmount(), BigDecimal::add);
+        }
+
+        BigDecimal totalOwed = BigDecimal.ZERO;
+        BigDecimal totalToReceive = BigDecimal.ZERO;
+        for (BigDecimal net : perGroup.values()) {
+            BigDecimal normalized = net.setScale(2, java.math.RoundingMode.HALF_UP);
+            if (normalized.compareTo(BigDecimal.ZERO) < 0) {
+                totalOwed = totalOwed.add(normalized.abs());
+            } else if (normalized.compareTo(BigDecimal.ZERO) > 0) {
+                totalToReceive = totalToReceive.add(normalized);
+            }
+        }
+
+        long pendingAsPayer = settlementRepository.findByPayerIdOrderByUpdatedAtDesc(userId).stream()
+                .filter(s -> s.getStatus() == SettlementStatus.PENDING || s.getStatus() == SettlementStatus.CONFIRMATION_PENDING)
+                .count();
+        long pendingAsPayee = settlementRepository.findByPayeeIdOrderByUpdatedAtDesc(userId).stream()
+                .filter(s -> s.getStatus() == SettlementStatus.PENDING || s.getStatus() == SettlementStatus.CONFIRMATION_PENDING)
+                .count();
+        long openSettlements = pendingAsPayer + pendingAsPayee;
+
+        boolean eligible = totalOwed.compareTo(BigDecimal.ZERO) == 0
+                && totalToReceive.compareTo(BigDecimal.ZERO) == 0
+                && openSettlements == 0;
+
+        String reason = null;
+        if (!eligible) {
+            java.util.List<String> blockers = new java.util.ArrayList<>();
+            if (totalOwed.compareTo(BigDecimal.ZERO) > 0) {
+                blockers.add("you still owe INR " + totalOwed.toPlainString());
+            }
+            if (totalToReceive.compareTo(BigDecimal.ZERO) > 0) {
+                blockers.add("you have INR " + totalToReceive.toPlainString() + " pending to receive");
+            }
+            if (openSettlements > 0) {
+                blockers.add(openSettlements + " pending/unverified UPI settlement(s)");
+            }
+            reason = "Cannot delete account yet because " + String.join(", ", blockers) + ". Please settle all balances first.";
+        }
+
+        java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("eligible", eligible);
+        result.put("totalOwed", totalOwed);
+        result.put("totalToReceive", totalToReceive);
+        result.put("openSettlements", openSettlements);
+        result.put("reason", reason);
+        return result;
+    }
+
 }
