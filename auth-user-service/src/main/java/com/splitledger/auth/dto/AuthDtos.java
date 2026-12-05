@@ -27,5 +27,11 @@ public final class AuthDtos {
 
     public record UserSummary(String id, String fullName, String email, String upiId) {}
     public record TokenResponse(String accessToken, String refreshToken, long expiresInSeconds, UserSummary user) {}
+    public record ForgotPasswordInitRequest(@NotBlank @Email String email) {}
+    public record ForgotPasswordResetRequest(
+            @NotBlank @Email String email,
+            @NotBlank @Size(min = 6, max = 6) String otp,
+            @NotBlank @Size(min = 8, max = 72) String newPassword
+    ) {}
     public record MessageResponse(String message) {}
 }

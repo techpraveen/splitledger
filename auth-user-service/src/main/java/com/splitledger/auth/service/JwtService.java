@@ -8,8 +8,13 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.MessageDigest;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
@@ -19,7 +24,7 @@ import java.util.UUID;
 
 @Service
 public class JwtService {
-    private final KeyPair keyPair = Jwts.SIG.RS256.keyPair().build();
+    private final KeyPair keyPair;
     private final StringRedisTemplate redis;
     private final long accessExpMs;
     private final long refreshExpMs;
@@ -27,10 +32,27 @@ public class JwtService {
     public JwtService(
             StringRedisTemplate redis,
             @Value("${splitledger.jwt.access-expiration-ms}") long accessExpMs,
-            @Value("${splitledger.jwt.refresh-expiration-ms}") long refreshExpMs) {
+            @Value("${splitledger.jwt.refresh-expiration-ms}") long refreshExpMs,
+            @Value("${splitledger.jwt.private-key:}") String privateKeyB64,
+            @Value("${splitledger.jwt.public-key:}") String publicKeyB64) {
         this.redis = redis;
         this.accessExpMs = accessExpMs;
         this.refreshExpMs = refreshExpMs;
+        this.keyPair = loadOrGenerateKeyPair(privateKeyB64, publicKeyB64);
+    }
+
+    private KeyPair loadOrGenerateKeyPair(String privB64, String pubB64) {
+        if (privB64 != null && !privB64.isBlank() && pubB64 != null && !pubB64.isBlank()) {
+            try {
+                KeyFactory kf = KeyFactory.getInstance("RSA");
+                PrivateKey priv = kf.generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(privB64.trim())));
+                PublicKey pub = kf.generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(pubB64.trim())));
+                return new KeyPair(pub, priv);
+            } catch (Exception e) {
+                throw new IllegalStateException("Invalid JWT_PRIVATE_KEY / JWT_PUBLIC_KEY configuration", e);
+            }
+        }
+        return Jwts.SIG.RS256.keyPair().build();
     }
 
     public String getEncodedPublicKey() {

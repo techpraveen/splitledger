@@ -151,6 +151,57 @@ public class AuthService {
         return buildTokens(user);
     }
 
+    public MessageResponse initiatePasswordReset(ForgotPasswordInitRequest req) {
+        String email = req.email().trim().toLowerCase();
+        User user = userRepo.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new IllegalArgumentException("No account found with this email"));
+
+        String rateKey = "pwdreset:rate:" + email;
+        Long count = redis.opsForValue().increment(rateKey);
+        if (count != null && count == 1L) redis.expire(rateKey, Duration.ofMinutes(15));
+        if (count != null && count > 3L) {
+            throw new IllegalArgumentException("Too many reset requests. Try again in 15 minutes.");
+        }
+
+        String otp = String.format("%06d", random.nextInt(1_000_000));
+        String resetKey = "pwdreset:pending:" + email;
+        HashOperations<String, String, String> hashOps = redis.opsForHash();
+        hashOps.putAll(resetKey, Map.of(
+                "otpHash", JwtService.sha256(otp),
+                "attempts", "0"
+        ));
+        redis.expire(resetKey, Duration.ofMinutes(10));
+        otpMailService.sendSignupOtp(email, user.getFullName(), otp);
+        return new MessageResponse("Password reset OTP sent to " + email);
+    }
+
+    @Transactional
+    public MessageResponse resetPassword(ForgotPasswordResetRequest req) {
+        String email = req.email().trim().toLowerCase();
+        String resetKey = "pwdreset:pending:" + email;
+        HashOperations<String, String, String> hashOps = redis.opsForHash();
+        Map<String, String> data = hashOps.entries(resetKey);
+        if (data.isEmpty()) {
+            throw new IllegalArgumentException("Reset OTP expired or not requested");
+        }
+        Long attempts = hashOps.increment(resetKey, "attempts", 1L);
+        if (attempts != null && attempts > 5L) {
+            redis.delete(resetKey);
+            throw new IllegalArgumentException("Maximum OTP attempts exceeded. Request a new code.");
+        }
+        if (!data.get("otpHash").equals(JwtService.sha256(req.otp().trim()))) {
+            throw new IllegalArgumentException("Invalid reset OTP");
+        }
+        redis.delete(resetKey);
+
+        User user = userRepo.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        user.setVerified(true);
+        userRepo.save(user);
+        return new MessageResponse("Password updated successfully. You can now sign in.");
+    }
+
     private TokenResponse buildTokens(User user) {
         String access = jwtService.generateAccessToken(user);
         String refresh = jwtService.issueRefreshToken(user.getId());

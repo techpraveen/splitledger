@@ -51,6 +51,17 @@ public class AuthController {
         jwtService.blacklistAccessToken(authHeader);
     }
 
+    @PostMapping("/forgot-password/initiate")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public MessageResponse forgotPasswordInitiate(@Valid @RequestBody ForgotPasswordInitRequest req) {
+        return authService.initiatePasswordReset(req);
+    }
+
+    @PostMapping("/forgot-password/reset")
+    public MessageResponse forgotPasswordReset(@Valid @RequestBody ForgotPasswordResetRequest req) {
+        return authService.resetPassword(req);
+    }
+
     @GetMapping("/public-key")
     public Map<String, String> publicKey() {
         return Map.of("algorithm", "RS256", "publicKey", jwtService.getEncodedPublicKey());
