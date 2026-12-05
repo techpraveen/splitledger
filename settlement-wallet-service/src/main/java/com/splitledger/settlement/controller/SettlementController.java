@@ -53,6 +53,11 @@ public class SettlementController {
         return settlementService.getGroupNetBalances(groupId);
     }
 
+    @GetMapping("/group/{groupId}/simplified")
+    public List<SimplifiedDebtItem> simplifiedDebts(@PathVariable String groupId) {
+        return settlementService.getSimplifiedGroupDebts(groupId);
+    }
+
     @GetMapping("/pending-verifications")
     public List<SettlementResponse> pendingVerifications(@RequestHeader(SplitLedgerHeaders.USER_ID) String userId) {
         return settlementService.getPendingVerificationsForPayee(userId);

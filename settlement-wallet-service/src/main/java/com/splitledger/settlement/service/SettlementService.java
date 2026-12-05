@@ -168,6 +168,62 @@ public class SettlementService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public List getSimplifiedGroupDebts(String groupId) {
+        List entries = ledgerEntryRepository.findByGroupId(groupId);
+        Map netMap = new HashMap();
+        for (Object obj : entries) {
+            GroupLedgerEntry entry = (GroupLedgerEntry) obj;
+            netMap.merge(entry.getUserId(), entry.getDeltaAmount(), (a, b) -> ((BigDecimal) a).add((BigDecimal) b));
+        }
+
+        List credIds = new ArrayList();
+        List credAmts = new ArrayList();
+        List debtIds = new ArrayList();
+        List debtAmts = new ArrayList();
+        BigDecimal epsilon = new BigDecimal("0.01");
+
+        for (Object obj : netMap.entrySet()) {
+            Map.Entry e = (Map.Entry) obj;
+            BigDecimal val = ((BigDecimal) e.getValue()).setScale(2, java.math.RoundingMode.HALF_UP);
+            if (val.compareTo(epsilon) >= 0) {
+                credIds.add(e.getKey());
+                credAmts.add(val);
+            } else if (val.negate().compareTo(epsilon) >= 0) {
+                debtIds.add(e.getKey());
+                debtAmts.add(val.negate());
+            }
+        }
+
+        List transfers = new ArrayList();
+        while (true) {
+            int maxCred = -1;
+            for (int i = 0; i < credAmts.size(); i++) {
+                BigDecimal cur = (BigDecimal) credAmts.get(i);
+                if (cur.compareTo(epsilon) >= 0 && (maxCred == -1 || cur.compareTo((BigDecimal) credAmts.get(maxCred)) > 0)) {
+                    maxCred = i;
+                }
+            }
+            int maxDebt = -1;
+            for (int i = 0; i < debtAmts.size(); i++) {
+                BigDecimal cur = (BigDecimal) debtAmts.get(i);
+                if (cur.compareTo(epsilon) >= 0 && (maxDebt == -1 || cur.compareTo((BigDecimal) debtAmts.get(maxDebt)) > 0)) {
+                    maxDebt = i;
+                }
+            }
+            if (maxCred == -1 || maxDebt == -1) break;
+
+            BigDecimal cVal = (BigDecimal) credAmts.get(maxCred);
+            BigDecimal dVal = (BigDecimal) debtAmts.get(maxDebt);
+            BigDecimal settled = cVal.min(dVal);
+            transfers.add(new SimplifiedDebtItem((String) debtIds.get(maxDebt), (String) credIds.get(maxCred), settled));
+            credAmts.set(maxCred, cVal.subtract(settled));
+            debtAmts.set(maxDebt, dVal.subtract(settled));
+        }
+        return transfers;
+    }
+
     private void recordCompletedSettlementInLedger(Settlement s) {
         if (!ledgerEntryRepository.existsBySourceIdAndUserIdAndEntryType(s.getId(), s.getPayerId(), "SETTLEMENT")) {
             ledgerEntryRepository.save(GroupLedgerEntry.builder()

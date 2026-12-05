@@ -46,4 +46,6 @@ public final class SettlementDtos {
     ) {}
 
     public record NetMemberBalance(String userId, BigDecimal netBalance) {}
+
+    public record SimplifiedDebtItem(String fromUserId, String toUserId, BigDecimal amount) {}
 }
