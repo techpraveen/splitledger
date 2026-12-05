@@ -19,3 +19,5 @@ target/
 *.pem
 *.key
 application-local.yml
+
+k8s/01-secret.yaml

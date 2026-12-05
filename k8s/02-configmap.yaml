@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: splitledger-config
+  namespace: splitledger
+data:
+  APP_TIMEZONE: "Asia/Kolkata"
+  TZ: "Asia/Kolkata"
+  SPRING_DATA_REDIS_HOST: "redis"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
+  KAFKA_TOPIC_EXPENSE_EVENTS: "expense.events"
+  KAFKA_TOPIC_SETTLEMENT_EVENTS: "settlement.events"
+  APP_FRONTEND_URL: "http://localhost:3000"
+  APP_SUPPORT_EMAIL: "support@splitledger.in"
+  AUTH_SERVICE_URL: "http://auth-user-service:9081"
+  LEDGER_SERVICE_URL: "http://expense-ledger-service:9082"
+  SETTLEMENT_SERVICE_URL: "http://settlement-wallet-service:9083"
+  NOTIFY_SERVICE_URL: "http://notification-analytics-service:9084"
+  JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true -Xms192m -Xmx384m"
+  SERVER_TOMCAT_MAX_LOCALE_COUNT: "50"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-init-sql
+  namespace: splitledger
+data:
+  init-databases.sql: |
+    CREATE DATABASE IF NOT EXISTS splitledger_auth_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE DATABASE IF NOT EXISTS splitledger_ledger_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE DATABASE IF NOT EXISTS splitledger_settlement_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE DATABASE IF NOT EXISTS splitledger_analytics_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+    GRANT ALL PRIVILEGES ON splitledger_auth_db.* TO 'splitledger'@'%';
+    GRANT ALL PRIVILEGES ON splitledger_ledger_db.* TO 'splitledger'@'%';
+    GRANT ALL PRIVILEGES ON splitledger_settlement_db.* TO 'splitledger'@'%';
+    GRANT ALL PRIVILEGES ON splitledger_analytics_db.* TO 'splitledger'@'%';
+    FLUSH PRIVILEGES;
