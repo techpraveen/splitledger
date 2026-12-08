@@ -1,0 +1,20 @@
+FROM maven:3.9.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY common-events/pom.xml common-events/
+COPY api-gateway/pom.xml api-gateway/
+COPY auth-user-service/pom.xml auth-user-service/
+COPY expense-ledger-service/pom.xml expense-ledger-service/
+COPY settlement-wallet-service/pom.xml settlement-wallet-service/
+COPY notification-analytics-service/pom.xml notification-analytics-service/
+RUN mvn dependency:go-offline -B
+COPY . .
+ARG SERVICE_MODULE
+RUN mvn clean package -pl common-events,${SERVICE_MODULE} -am -DskipTests -B
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+ARG SERVICE_MODULE
+COPY --from=build /app/${SERVICE_MODULE}/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-Dserver.port=${PORT:-8080}", "-jar", "app.jar"]

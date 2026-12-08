@@ -1,0 +1,148 @@
+services:
+  - type: web
+    name: splitledger-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.paas
+    dockerContext: .
+    envVars:
+      - key: SERVICE_MODULE
+        value: api-gateway
+      - key: AUTH_SERVICE_URL
+        value: https://splitledger-auth.onrender.com
+      - key: LEDGER_SERVICE_URL
+        value: https://splitledger-ledger.onrender.com
+      - key: SETTLEMENT_SERVICE_URL
+        value: https://splitledger-settlement.onrender.com
+      - key: NOTIFY_SERVICE_URL
+        value: https://splitledger-notify.onrender.com
+      - key: SPLITLEDGER_JWT_PUBLIC_KEY
+        sync: false
+
+  - type: web
+    name: splitledger-auth
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.paas
+    dockerContext: .
+    envVars:
+      - key: SERVICE_MODULE
+        value: auth-user-service
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_DATA_REDIS_HOST
+        sync: false
+      - key: SPRING_DATA_REDIS_PORT
+        sync: false
+      - key: SPRING_DATA_REDIS_PASSWORD
+        sync: false
+      - key: SPRING_DATA_REDIS_SSL_ENABLED
+        value: "true"
+      - key: SPLITLEDGER_JWT_PRIVATE_KEY
+        sync: false
+      - key: SPLITLEDGER_JWT_PUBLIC_KEY
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_APP_PASSWORD
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+  - type: web
+    name: splitledger-ledger
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.paas
+    dockerContext: .
+    envVars:
+      - key: SERVICE_MODULE
+        value: expense-ledger-service
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
+        value: SASL_SSL
+      - key: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+        value: PLAIN
+      - key: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+        sync: false
+      - key: SPLITLEDGER_JWT_PUBLIC_KEY
+        sync: false
+
+  - type: web
+    name: splitledger-settlement
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.paas
+    dockerContext: .
+    envVars:
+      - key: SERVICE_MODULE
+        value: settlement-wallet-service
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_DATA_REDIS_HOST
+        sync: false
+      - key: SPRING_DATA_REDIS_PORT
+        sync: false
+      - key: SPRING_DATA_REDIS_PASSWORD
+        sync: false
+      - key: SPRING_DATA_REDIS_SSL_ENABLED
+        value: "true"
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
+        value: SASL_SSL
+      - key: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+        value: PLAIN
+      - key: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+        sync: false
+      - key: SPLITLEDGER_JWT_PUBLIC_KEY
+        sync: false
+
+  - type: web
+    name: splitledger-notify
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.paas
+    dockerContext: .
+    envVars:
+      - key: SERVICE_MODULE
+        value: notification-analytics-service
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
+        value: SASL_SSL
+      - key: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+        value: PLAIN
+      - key: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_APP_PASSWORD
+        sync: false
