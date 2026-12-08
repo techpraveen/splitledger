@@ -9,6 +9,7 @@ services:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_USER: splitledger
       MYSQL_PASSWORD: splitledger_pass
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}  
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
@@ -87,6 +88,7 @@ services:
       SPLITLEDGER_JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on:
       mysql:
         condition: service_healthy
@@ -167,6 +169,7 @@ services:
       SPLITLEDGER_JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on:
       mysql:
         condition: service_healthy

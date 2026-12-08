@@ -27,10 +27,14 @@ public final class GroupDtos {
             String email,
             String upiId,
             GroupRole role,
-            String avatarUrl
+            String avatarUrl,
+            String phoneNumber
     ) {
+        public MemberDetail(String userId, String fullName, String email, String upiId, GroupRole role, String avatarUrl) {
+            this(userId, fullName, email, upiId, role, avatarUrl, null);
+        }
         public MemberDetail(String userId, String fullName, String email, String upiId, GroupRole role) {
-            this(userId, fullName, email, upiId, role, null);
+            this(userId, fullName, email, upiId, role, null, null);
         }
     }
 
@@ -46,6 +50,7 @@ public final class GroupDtos {
     public record UpdateProfileRequest(
             @NotBlank @Size(max = 100) String fullName,
             @NotBlank @Size(max = 100) String upiId,
-            String avatarUrl
+            String avatarUrl,
+            @Size(max = 20) String phoneNumber
     ) {}
 }

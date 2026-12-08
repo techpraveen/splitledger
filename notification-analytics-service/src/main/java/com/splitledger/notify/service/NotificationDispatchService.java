@@ -29,6 +29,7 @@ public class NotificationDispatchService {
     private final SupportTicketRepository supportRepository;
     private final JavaMailSender mailSender;
     private final RestClient restClient;
+    private final SseRegistryService sseRegistryService;
 
     @Value("${app.services.auth-url}")
     private String authServiceUrl;
@@ -109,6 +110,7 @@ public class NotificationDispatchService {
             }
             default -> log.debug("Ignoring settlement event type: {}", event.eventType());
         }
+        sseRegistryService.pushSync(List.of(payerId, payeeId), event.eventType());
     }
 
     @KafkaListener(
@@ -137,6 +139,11 @@ public class NotificationDispatchService {
                 );
             }
         }
+        List<String> affectedUserIds = new java.util.ArrayList<>(
+                event.splits().stream().map(s -> s.userId().toString()).toList()
+        );
+        affectedUserIds.add(paidById);
+        sseRegistryService.pushSync(affectedUserIds, event.eventType());
     }
 
     @Transactional(readOnly = true)

@@ -36,11 +36,11 @@ public class UserGroupService {
     public UserSummary getUserSummary(String userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-        return new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getUpiId(), user.getAvatarUrl());
+        return new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getUpiId(), user.getAvatarUrl(), user.getPhoneNumber());
     }
 
     @Transactional
-    public UserSummary updateProfile(String userId, String fullName, String upiId, String avatarUrl) {
+    public UserSummary updateProfile(String userId, String fullName, String upiId, String avatarUrl, String phoneNumber) {
         String cleanName = fullName == null ? "" : fullName.trim();
         String cleanUpi = upiId == null ? "" : upiId.trim();
         if (cleanName.isBlank()) throw new IllegalArgumentException("Full name cannot be empty");
@@ -49,11 +49,19 @@ public class UserGroupService {
         }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (phoneNumber != null) {
+            String normalizedPhone = AuthService.normalizeOptionalPhone(phoneNumber);
+            if (normalizedPhone != null && !normalizedPhone.equals(user.getPhoneNumber())
+                    && userRepository.existsByPhoneNumber(normalizedPhone)) {
+                throw new IllegalArgumentException("Contact number is already linked to another account");
+            }
+            user.setPhoneNumber(normalizedPhone);
+        }
         user.setFullName(cleanName);
         user.setUpiId(cleanUpi);
         if (avatarUrl != null) user.setAvatarUrl(avatarUrl.isBlank() ? null : avatarUrl.trim());
         User saved = userRepository.save(user);
-        return new UserSummary(saved.getId(), saved.getFullName(), saved.getEmail(), saved.getUpiId(), saved.getAvatarUrl());
+        return new UserSummary(saved.getId(), saved.getFullName(), saved.getEmail(), saved.getUpiId(), saved.getAvatarUrl(), saved.getPhoneNumber());
     }
 
     @Transactional
@@ -169,7 +177,7 @@ public class UserGroupService {
         List<MemberDetail> members = memberRepository.findByIdGroupId(groupId).stream()
                 .map(gm -> {
                     User u = userRepository.findById(gm.getId().getUserId()).orElseThrow();
-                    return new MemberDetail(u.getId(), u.getFullName(), u.getEmail(), u.getUpiId(), gm.getRole(), u.getAvatarUrl());
+                    return new MemberDetail(u.getId(), u.getFullName(), u.getEmail(), u.getUpiId(), gm.getRole(), u.getAvatarUrl(), u.getPhoneNumber());
                 })
                 .toList();
 

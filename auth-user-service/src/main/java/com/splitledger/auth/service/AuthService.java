@@ -58,6 +58,11 @@ public class AuthService {
             throw new IllegalArgumentException("Too many OTP requests. Try again in 15 minutes.");
         }
 
+        String normalizedPhone = normalizeOptionalPhone(req.phoneNumber());
+        if (normalizedPhone != null && userRepo.existsByPhoneNumber(normalizedPhone)) {
+            throw new IllegalArgumentException("Contact number is already linked to another account");
+        }
+
         String otp = String.format("%06d", random.nextInt(1_000_000));
         String pendingKey = "reg:pending:" + email;
         HashOperations<String, String, String> hashOps = redis.opsForHash();
@@ -66,6 +71,7 @@ public class AuthService {
                 "email", email,
                 "passwordHash", passwordEncoder.encode(req.password()),
                 "upiId", req.upiId() == null ? "" : req.upiId().trim(),
+                "phoneNumber", normalizedPhone == null ? "" : normalizedPhone,
                 "otpHash", JwtService.sha256(otp),
                 "attempts", "0"
         ));
@@ -94,11 +100,13 @@ public class AuthService {
         redis.delete(pendingKey);
 
         String upi = data.get("upiId");
+        String phone = data.get("phoneNumber");
         User user = userRepo.save(User.builder()
                 .fullName(data.get("fullName"))
                 .email(email)
                 .passwordHash(data.get("passwordHash"))
                 .upiId(upi == null || upi.isBlank() ? null : upi)
+                .phoneNumber(phone == null || phone.isBlank() ? null : phone)
                 .verified(true)
                 .build());
         return buildTokens(user);
@@ -212,5 +220,20 @@ public class AuthService {
                 jwtService.getAccessExpirationSeconds(),
                 new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getUpiId(), user.getAvatarUrl())
         );
+    }
+
+    public static String normalizeOptionalPhone(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String cleaned = raw.trim().replaceAll("[\\s\\-()]", "");
+        if (cleaned.matches("^[6-9]\\d{9}$")) {
+            return "+91" + cleaned;
+        }
+        if (cleaned.matches("^0[6-9]\\d{9}$")) {
+            return "+91" + cleaned.substring(1);
+        }
+        if (cleaned.matches("^\\+[1-9]\\d{7,14}$")) {
+            return cleaned;
+        }
+        throw new IllegalArgumentException("Enter a valid 10-digit mobile number or international format (e.g., +919876543210)");
     }
 }

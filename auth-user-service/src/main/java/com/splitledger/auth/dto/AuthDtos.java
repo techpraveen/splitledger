@@ -9,7 +9,8 @@ public final class AuthDtos {
             @NotBlank @Size(max = 100) String fullName,
             @NotBlank @Email String email,
             @NotBlank @Size(min = 8, max = 72) String password,
-            @Size(max = 100) String upiId
+            @Size(max = 100) String upiId,
+            @Size(max = 20) String phoneNumber
     ) {}
 
     public record RegisterVerifyRequest(
@@ -26,9 +27,12 @@ public final class AuthDtos {
     public record RefreshRequest(@NotBlank String refreshToken) {}
     public record DeleteAccountRequest(@NotBlank String password) {}
 
-    public record UserSummary(String id, String fullName, String email, String upiId, String avatarUrl) {
+    public record UserSummary(String id, String fullName, String email, String upiId, String avatarUrl, String phoneNumber) {
+        public UserSummary(String id, String fullName, String email, String upiId, String avatarUrl) {
+            this(id, fullName, email, upiId, avatarUrl, null);
+        }
         public UserSummary(String id, String fullName, String email, String upiId) {
-            this(id, fullName, email, upiId, null);
+            this(id, fullName, email, upiId, null, null);
         }
     }
     public record TokenResponse(String accessToken, String refreshToken, long expiresInSeconds, UserSummary user) {}

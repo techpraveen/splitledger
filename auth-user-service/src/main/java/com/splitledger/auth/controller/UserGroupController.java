@@ -33,7 +33,7 @@ public class UserGroupController {
     public UserSummary updateProfile(
             @RequestHeader(SplitLedgerHeaders.USER_ID) String userId,
             @Valid @RequestBody UpdateProfileRequest req) {
-        return userGroupService.updateProfile(userId, req.fullName(), req.upiId(), req.avatarUrl());
+        return userGroupService.updateProfile(userId, req.fullName(), req.upiId(), req.avatarUrl(), req.phoneNumber());
     }
 
     @PatchMapping("/users/me/upi")

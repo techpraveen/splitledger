@@ -31,10 +31,15 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
         String p = ex.getRequest().getURI().getPath();
         if (ex.getRequest().getMethod() == HttpMethod.OPTIONS || p.startsWith("/api/v1/auth/") || p.startsWith("/actuator/")) return chain.filter(ex);
         String h = ex.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        if (h == null || !h.startsWith("Bearer ")) { ex.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED); return ex.getResponse().setComplete(); }
+        String token = (h != null && h.startsWith("Bearer ")) ? h.substring(7) : null;
+        if (token == null && p.equals("/api/v1/notifications/stream")) {
+            token = ex.getRequest().getQueryParams().getFirst("token");
+        }
+        if (token == null || token.isBlank()) { ex.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED); return ex.getResponse().setComplete(); }
+        final String jwt = token;
         return key().flatMap(pk -> {
             try {
-                Claims c = Jwts.parser().verifyWith(pk).build().parseSignedClaims(h.substring(7)).getPayload();
+                Claims c = Jwts.parser().verifyWith(pk).build().parseSignedClaims(jwt).getPayload();
                 ServerHttpRequest r = ex.getRequest().mutate().headers(hd -> { hd.remove("X-User-Id"); hd.remove("X-User-Email"); if (c.getSubject() != null) hd.set("X-User-Id", c.getSubject()); if (c.get("email", String.class) != null) hd.set("X-User-Email", c.get("email", String.class)); }).build();
                 return chain.filter(ex.mutate().request(r).build());
             } catch (Exception e) { ex.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED); return ex.getResponse().setComplete(); }
