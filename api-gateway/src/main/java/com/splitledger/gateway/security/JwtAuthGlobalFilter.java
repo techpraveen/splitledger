@@ -29,7 +29,12 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
     public JwtAuthGlobalFilter(org.springframework.beans.factory.ObjectProvider<WebClient.Builder> b, @Value("${app.services.auth-url}") String u) { this.webClient = b.getIfAvailable(WebClient::builder).build(); this.authUrl = u; }
     @Override public Mono<Void> filter(ServerWebExchange ex, GatewayFilterChain chain) {
         String p = ex.getRequest().getURI().getPath();
-        if (ex.getRequest().getMethod() == HttpMethod.OPTIONS || p.startsWith("/api/v1/auth/") || p.startsWith("/actuator/")) return chain.filter(ex);
+        if (ex.getRequest().getMethod() == HttpMethod.OPTIONS
+                || p.startsWith("/api/v1/auth/")
+                || p.startsWith("/actuator/")
+                || (ex.getRequest().getMethod() == HttpMethod.GET && p.equals("/api/v1/health"))) {
+            return chain.filter(ex);
+        }
         String h = ex.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
         String token = (h != null && h.startsWith("Bearer ")) ? h.substring(7) : null;
         if (token == null && p.equals("/api/v1/notifications/stream")) {
